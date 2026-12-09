@@ -1,0 +1,332 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Learning Hub</title>
+<style>
+:root{--bg:#fff7ed;--card:#ffffff;--text:#2e1065;--muted:#6b5b8a;--line:#e9d5ff;--accent:#7c3aed;--good:#047857;--bad:#be123c;--code:#fef3c7;--font:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#1e1b3a;--card:#2a2550;--text:#fdf4ff;--muted:#c4b5fd;--line:#4c3f8f;--accent:#a78bfa;--good:#6ee7b7;--bad:#fda4af;--code:#3b2f6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
+#app{max-width:760px;margin:0 auto;padding:20px 0}
+h1{font-size:24px;font-weight:600;margin:0 0 4px;background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid>.card:nth-child(5n+1){border-top-color:#7c3aed}
+.grid>.card:nth-child(5n+2){border-top-color:#ec4899}
+.grid>.card:nth-child(5n+3){border-top-color:#f59e0b}
+.grid>.card:nth-child(5n+4){border-top-color:#0ea5e9}
+.grid>.card:nth-child(5n+5){border-top-color:#10b981}
+h2{font-size:18px;font-weight:500;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;padding:20px;margin-bottom:14px}
+.muted{color:var(--muted);font-size:14px;margin:0 0 12px}
+input{width:100%;padding:10px 12px;margin:0 0 10px;border:0.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:9px 16px;border:0.5px solid var(--line);background:var(--card);color:var(--text);margin:4px 6px 4px 0}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;border:none}
+.ghost{background:transparent}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--code);color:#b45309;margin-bottom:8px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;white-space:pre;margin:10px 0 14px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px}
+.right{border-color:var(--good)!important;color:var(--good)!important}
+.wrong{border-color:var(--bad)!important;color:var(--bad)!important}
+.fb{font-size:14px;margin-top:10px;min-height:22px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.bigscore{font-size:30px;font-weight:500;margin:6px 0}
+.progress{height:6px;background:var(--code);border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.progress div{height:100%;background:linear-gradient(90deg,#f59e0b,#ec4899,#7c3aed)}
+.cert{background:#fdfbf5;color:#1e2a4a;font-family:Georgia,"Times New Roman",serif;border:6px double #b8902f;padding:24px;text-align:center;max-width:720px;margin:0 auto}
+.cert-inner{border:1px solid #b8902f;padding:28px 28px 22px}
+.cert-org{font-size:12px;letter-spacing:4px;color:#8a6d1f;margin:0 0 10px;font-family:system-ui,sans-serif}
+.cert-title{font-size:30px;letter-spacing:2px;margin:0;font-weight:normal}
+.cert-lead{font-style:italic;color:#4a5570;margin:18px 0 4px}
+.cert-body{color:#4a5570;font-size:15px;line-height:1.6;max-width:520px;margin:0 auto}
+.cert-sigs{display:flex;justify-content:space-between;gap:16px;margin-top:28px;font-size:13px;color:#4a5570;flex-wrap:wrap}
+.cert-id{font-size:11px;color:#8a7f66;margin:18px 0 0;font-family:system-ui,sans-serif}
+.sig{min-width:150px;padding-top:40px}
+.sig-name{display:block;padding-bottom:4px;border-bottom:1px solid #1e2a4a;font-size:16px;font-style:italic;color:#1e2a4a}
+.sig-title{display:block;margin-top:6px;font-size:12px;color:#8a7f66}
+.cert-date{min-width:150px;padding-top:40px}
+.cert .name{font-size:36px;font-style:italic;margin:6px auto 12px;display:inline-block;padding:0 24px 4px;border-bottom:1px solid #b8902f}
+@media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:absolute;left:0;top:0;width:100%}button{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const LV = ['basic','intermediate','advanced'];
+const SUBJ = {
+  C: {name:'C', levels:[
+    {learn:'A C program starts at main(). Variables need a declared type, such as int or char, before you use them.',
+     items:[
+      {t:'quiz', q:'Which function is the entry point of a C program?', o:['start()','main()','run()','begin()'], a:1, e:'Execution always begins at main().'},
+      {t:'debug', q:'What is missing from this code?', c:'int x = 5\nprintf("%d", x);', o:['A semicolon after int x = 5','printf should be cout','x should be a string','Nothing is missing'], a:0, e:'Every C statement ends with a semicolon.'}]},
+    {learn:'Pointers hold memory addresses. Use & to get an address and * to read or change the value stored there.',
+     items:[
+      {t:'quiz', q:'What does &x return?', o:['The value of x','The address of x','The size of x','A copy of x'], a:1, e:'& is the address-of operator.'},
+      {t:'debug', q:'Why does the caller\'s variable stay unchanged?', c:'void inc(int n) {\n    n++;\n}', o:['n should be a pointer','Arguments are passed by value, so the change stays local','The function needs a return type of void*','n++ is invalid'], a:1, e:'Pass &x and use a pointer to change the caller\'s value.'}]},
+    {learn:'Dynamic memory uses malloc and free. Every malloc needs a matching free, or your program leaks memory.',
+     items:[
+      {t:'quiz', q:'Which call releases memory that malloc allocated?', o:['delete','free','remove','clear'], a:1, e:'free() returns memory to the system.'},
+      {t:'debug', q:'What is the problem?', c:'int *p = malloc(10 * sizeof(int));\n/* ...use p... */\nreturn 0;', o:['sizeof is wrong','The memory is never freed (a leak)','malloc needs a string','p should be an int'], a:1, e:'Call free(p) before the program ends.'}]}
+  ]},
+  Java: {name:'Java', levels:[
+    {learn:'Java programs are organized into classes. Execution starts at public static void main(String[] args).',
+     items:[
+      {t:'quiz', q:'Which keyword creates a new object?', o:['make','new','create','alloc'], a:1, e:'new allocates an object on the heap.'},
+      {t:'debug', q:'What is wrong with this line?', c:'int n = "5";', o:['Nothing','A String cannot be assigned to an int','int should be var','main is missing'], a:1, e:'Convert with Integer.parseInt("5").'}]},
+    {learn:'Inheritance lets a class reuse another class using extends. Overriding replaces a parent method with a child version.',
+     items:[
+      {t:'quiz', q:'Which keyword makes one class extend another?', o:['extends','implements','inherits','super'], a:0, e:'extends is for classes; implements is for interfaces.'},
+      {t:'debug', q:'What happens when this runs?', c:'int[] arr = new int[3];\nSystem.out.println(arr[3]);', o:['Prints 0','ArrayIndexOutOfBoundsException','Prints null','Compile error'], a:1, e:'Valid indexes are 0 to 2.'}]},
+    {learn:'Streams and lambdas process collections in a functional style, using operations like filter and map.',
+     items:[
+      {t:'quiz', q:'Which stream operation keeps only matching elements?', o:['filter','select','where','pick'], a:0, e:'filter keeps elements where the predicate is true.'},
+      {t:'debug', q:'What happens?', c:'List<String> names = List.of("a");\nnames.add("b");', o:['Adds b','UnsupportedOperationException','Compile error','Silently ignored'], a:1, e:'List.of returns an immutable list.'}]}
+  ]},
+  Python: {name:'Python', levels:[
+    {learn:'Python uses indentation to define blocks. Variables are created by assignment, with no type declaration.',
+     items:[
+      {t:'quiz', q:'Which function prints text in Python?', o:['echo()','print()','console.log()','printf()'], a:1, e:'print() writes to the console.'},
+      {t:'debug', q:'What is missing?', c:'if x > 5\n    print("big")', o:['A colon after the if condition','print needs parentheses','x must be declared as int','Nothing'], a:0, e:'Compound statements end their header with a colon.'}]},
+    {learn:'Lists store ordered items and dictionaries store key-value pairs. A for loop processes each item in turn.',
+     items:[
+      {t:'quiz', q:'Which type stores key-value pairs?', o:['list','tuple','dict','set'], a:2, e:'dict maps keys to values.'},
+      {t:'debug', q:'What is wrong?', c:'nums = [1, 2, 3]\nfor n in nums:\n    total = total + n', o:['Nothing','total is never initialized','nums should be a dict','range is required'], a:1, e:'Set total = 0 before the loop.'}]},
+    {learn:'Generators yield values one at a time to save memory. Decorators wrap functions to add behavior.',
+     items:[
+      {t:'quiz', q:'What does a function using yield produce?', o:['A class','A generator','A decorator','A thread'], a:1, e:'Calling it returns a generator object.'},
+      {t:'debug', q:'Why does the list keep growing across calls?', c:'def f(x=[]):\n    x.append(1)\n    return x', o:['append is slow','The default list is shared across calls','return is missing','x must be a tuple'], a:1, e:'Use x=None and create a new list inside the function.'}]}
+  ]},
+  AI: {name:'AI', levels:[
+    {learn:'AI covers machines performing tasks that need intelligence. A search problem has states, actions, and a goal.',
+     items:[
+      {t:'quiz', q:'What is a state in a search problem?', o:['One configuration of the problem at a moment','A type of neural network','A loss value','A dataset label'], a:0, e:'States describe where the search currently is.'},
+      {t:'debug', q:'What is the bug?', c:'def is_goal(s):\n    return s = 10', o:['Should use == instead of =','Missing return type','Should be a class','Nothing'], a:0, e:'= assigns; == compares.'}]},
+    {learn:'Neural networks pass inputs through layers of weighted connections and activation functions. Training adjusts the weights to reduce error.',
+     items:[
+      {t:'quiz', q:'What does training mainly adjust?', o:['The input data','The weights','The test set','The labels'], a:1, e:'Weights are updated to reduce the loss.'},
+      {t:'debug', q:'What is the main issue?', c:'for epoch in range(10):\n    loss = compute_loss()\n    # weights are never updated', o:['range should be 100','The weights are never updated, so the model cannot learn','compute_loss is too fast','epoch must be a string'], a:1, e:'Compute gradients and apply an optimizer step each epoch.'}]},
+    {learn:'Transformers use attention to weigh how strongly each token relates to the others. They power most modern language models.',
+     items:[
+      {t:'quiz', q:'Which mechanism lets transformers relate tokens to each other?', o:['Pooling','Attention','Dropout','Convolution'], a:1, e:'Self-attention compares every token with every other token.'},
+      {t:'debug', q:'What step is missing from this attention score?', c:'scores = softmax(q @ k)', o:['Scaling by the square root of the key dimension','A bias term','A loss function','Nothing'], a:0, e:'Scaled dot-product attention divides by sqrt(d_k) to keep gradients stable.'}]}
+  ]},
+  ML: {name:'ML', levels:[
+    {learn:'Supervised learning uses labeled examples. Unsupervised learning finds structure in unlabeled data.',
+     items:[
+      {t:'quiz', q:'Which task uses labeled data?', o:['Clustering','Classification','Dimensionality reduction','Grouping anomalies'], a:1, e:'Classification predicts known labels.'},
+      {t:'debug', q:'What is missing for supervised learning?', c:'model.fit(X)', o:['The labels y','A learning rate','A test set','Nothing'], a:0, e:'Call model.fit(X, y).'}]},
+    {learn:'A train/test split checks how well a model generalizes. Overfitting happens when a model memorizes the training data.',
+     items:[
+      {t:'quiz', q:'What is the purpose of a test set?', o:['To train the model','To evaluate on unseen data','To tune the learning rate','To store labels'], a:1, e:'The test set measures performance on data the model has not seen.'},
+      {t:'debug', q:'What is the problem?', c:'scaler.fit(X_test)\nX_test_s = scaler.transform(X_test)', o:['Nothing','The scaler learns from test data, which leaks information','transform should be fit_transform','X_test must be a list'], a:1, e:'Fit the scaler on the training data only.'}]},
+    {learn:'Cross-validation rotates the validation split and averages the scores. Tune hyperparameters on validation data, never on the test set.',
+     items:[
+      {t:'quiz', q:'What does k-fold cross-validation do?', o:['Uses one split only','Rotates k train/validation splits and averages the scores','Removes outliers','Doubles the data'], a:1, e:'Each fold is used once as the validation set.'},
+      {t:'debug', q:'What is the problem?', c:'for depth in [2, 4, 8]:\n    m = Tree(depth)\n    m.fit(X_train, y_train)\n    print(m.score(X_test, y_test))', o:['Depth values are too small','Choosing settings from test scores makes the final result overly optimistic','Tree needs a string','Nothing'], a:1, e:'Select settings with validation data and report test results once.'}]}
+  ]}
+};
+
+const EXTRA = {
+C: [[{t:'quiz',q:'What does printf return on success?',o:['Nothing','The number of characters printed','0 always','1 always'],a:1,e:'printf returns the count of characters written.'},{t:'debug',q:'What is wrong here?',c:'int a[2] = {1, 2, 3};',o:['Too many values for the array size','Missing braces','a should be a char','Nothing'],a:0,e:'Three values do not fit in an array of two.'},{t:'quiz',q:'Which operator tests equality in C?',o:['=','==','===','!='],a:1,e:'= assigns; == compares.'}],[{t:'quiz',q:'What does strlen() count?',o:['Bytes allocated','Characters before the null terminator','The array size','Words'],a:1,e:'strlen stops at the null terminator.'},{t:'debug',q:'What is the bug?',c:'char name[5] = "Alice";',o:['Missing semicolon','No room for the terminating null','Should use malloc','Nothing'],a:1,e:'Alice plus its null needs 6 bytes.'},{t:'quiz',q:'Which header provides malloc?',o:['stdio.h','stdlib.h','string.h','math.h'],a:1,e:'malloc lives in stdlib.h.'}],[{t:'quiz',q:'What is a dangling pointer?',o:['A pointer to freed or out-of-scope memory','A null pointer','A pointer to a function','A pointer to a struct'],a:0,e:'Using it is undefined behavior.'},{t:'debug',q:'What is the problem?',c:'char *s = "hi";\ns[0] = \'H\';',o:['String literals may be read-only','Missing null','char should be int','Nothing'],a:0,e:'Use char s[] = "hi"; for a writable copy.'},{t:'quiz',q:'Which keyword stops a loop early?',o:['stop','break','exit','return'],a:1,e:'break exits the nearest loop or switch.'}]],
+Java: [[{t:'quiz',q:'What is the default value of an int field?',o:['null','0','undefined','1'],a:1,e:'Primitive fields default to 0.'},{t:'debug',q:'What happens?',c:'String s = null;\nSystem.out.println(s.length());',o:['Prints 0','NullPointerException','Prints null','Compile error'],a:1,e:'Calling a method on null throws NullPointerException.'},{t:'quiz',q:'Which keyword makes a variable assignable only once?',o:['const','final','static','fixed'],a:1,e:'final locks the variable after its first assignment.'}],[{t:'quiz',q:'What does an interface define?',o:['Object state','A contract of method signatures','A main method','Private fields only'],a:1,e:'Classes implement interfaces by providing the methods.'},{t:'debug',q:'What is the problem?',c:'Map<String, Integer> m = new HashMap<>();\nint v = m.get("x");',o:['HashMap is wrong','get returns null, so unboxing throws NullPointerException','Missing put','Nothing'],a:1,e:'Check for null or use getOrDefault.'},{t:'quiz',q:'Which collection keeps only unique elements?',o:['ArrayList','Set','Queue','Array'],a:1,e:'HashSet and TreeSet reject duplicates.'}],[{t:'quiz',q:'What does synchronized do?',o:['Speeds up code','Lets one thread enter a block at a time','Creates a thread','Sorts a list'],a:1,e:'It prevents race conditions on shared state.'},{t:'debug',q:'What is the problem?',c:'for (String s : list) {\n  if (s.isEmpty()) list.remove(s);\n}',o:['isEmpty is invalid','Removing during for-each throws ConcurrentModificationException','remove needs an index','Nothing'],a:1,e:'Use removeIf or an Iterator.'},{t:'quiz',q:'Which feature gives a short implementation of a single-method interface?',o:['Lambda expression','Annotation','Enum','Generic bound'],a:0,e:'Lambdas provide concise implementations.'}]],
+Python: [[{t:'quiz',q:'What does len("hello") return?',o:['4','5','6','hello'],a:1,e:'The string has five characters.'},{t:'debug',q:'What is the problem?',c:'x = input()\nprint(x + 1)',o:['input returns a string, so adding 1 raises TypeError','print is wrong','Missing colon','Nothing'],a:0,e:'Convert with int(input()).'},{t:'quiz',q:'How do you write a comment in Python?',o:['// text','# text','/* text */','-- text'],a:1,e:'Python comments start with #.'}],[{t:'quiz',q:'What does a set guarantee?',o:['Order','Unique elements','Key-value pairs','Fixed size'],a:1,e:'Sets store unique items with no duplicates.'},{t:'debug',q:'What is the problem?',c:'def greet(name):\nreturn "Hi " + name',o:['return needs to be indented inside the function','return must be print','name must be typed','Nothing'],a:0,e:'Function bodies must be indented.'},{t:'quiz',q:'What does the slice [1:3] return?',o:['Items at indexes 1 and 2','Items at indexes 1, 2, and 3','Only the item at index 3','Items 0 to 3'],a:0,e:'The end index is exclusive.'}],[{t:'quiz',q:'What does with open() do?',o:['Speeds up reads','Closes the file automatically when the block ends','Opens the file twice','Locks the file forever'],a:1,e:'The with block handles cleanup.'},{t:'debug',q:'What is the bug?',c:'total = 0\nfor i in range(3):\n    total =+ i',o:['=+ overwrites total, instead of adding with +=','range is wrong','total must be a list','Nothing'],a:0,e:'Use += to add to the total.'},{t:'quiz',q:'What does lambda x: x * 2 create?',o:['A class','An anonymous function','A list','A generator'],a:1,e:'lambda creates a small unnamed function.'}]],
+AI: [[{t:'quiz',q:'What does a heuristic provide in a search?',o:['An estimate of distance to the goal','A dataset','A neural layer','A random number'],a:0,e:'Heuristics estimate how close a state is to the goal.'},{t:'quiz',q:'Which is an example of a rule-based AI system?',o:['A spam filter built from hand-written rules','A deep network trained on images','A random guesser','A database query'],a:0,e:'Rule-based systems follow explicit if-then logic.'},{t:'quiz',q:'What is a goal test?',o:['A check of whether a state meets the objective','A measure of model accuracy','A way to split data','A method to tune weights'],a:0,e:'The goal test decides when the search is finished.'}],[{t:'quiz',q:'What does A* combine?',o:['Cost so far plus estimated cost to the goal','Random restarts and voting','Layers and weights','Labels and clusters'],a:0,e:'f(n) = g(n) + h(n).'},{t:'debug',q:'What is the problem?',c:'def relu(x):\n    return max(0, x)\nprint(relu([1, -2]))',o:['max cannot take a list','relu is not defined','Prints [1, -2]','max compares a list with an int, which raises TypeError'],a:3,e:'Apply relu element-wise, for example with numpy.maximum(0, x).'},{t:'quiz',q:'What is overfitting in a neural network?',o:['Too few layers','Memorizing training data and failing on new data','A learning rate of zero','Using ReLU'],a:1,e:'The model fits noise instead of general patterns.'}],[{t:'quiz',q:'What does softmax produce?',o:['Probabilities that sum to 1','Negative values only','Binary labels','Gradients'],a:0,e:'Softmax turns scores into a probability distribution.'},{t:'quiz',q:'What is reinforcement learning based on?',o:['Labeled examples','Rewards from actions in an environment','Clustering distances','Fixed rules only'],a:1,e:'An agent learns by maximizing reward over time.'},{t:'debug',q:'What is missing from this Q-learning update?',c:'q = Q[state][action]\nQ[state][action] = reward',o:['The learning rate and future-value term','Q should be a list','Nothing is missing','reward must be negative'],a:0,e:'Q-learning moves toward reward plus discounted future value.'}]],
+ML: [[{t:'quiz',q:'What is a feature?',o:['An input variable used to make predictions','The model output','The learning rate','A test metric'],a:0,e:'Features are the inputs a model learns from.'},{t:'quiz',q:'Which task predicts a continuous number?',o:['Classification','Regression','Clustering','Ranking labels'],a:1,e:'Regression predicts continuous values.'},{t:'debug',q:'What is the bug?',c:'accuracy = model.predict(X) == y',o:['Comparing predictions gives booleans, not an accuracy score','predict needs a loop','Nothing is wrong','y must be a dict'],a:0,e:'Use accuracy_score(y, preds).'}],[{t:'quiz',q:'What does the learning rate control?',o:['The size of each weight update','The number of features','The size of the dataset','The test split'],a:0,e:'It scales how far weights move each step.'},{t:'debug',q:'What is the problem?',c:'model = LinearRegression()\nmodel.fit(X_train, y_train)\nprint(model.predict(y_test))',o:['predict should take features, not labels','fit needs y','LinearRegression is wrong','Nothing'],a:0,e:'predict takes X, not y.'},{t:'quiz',q:'What does a confusion matrix show?',o:['Counts of true versus predicted classes','Learning curves','Feature weights','Dataset size'],a:0,e:'It shows where the model gets classes right or wrong.'}],[{t:'quiz',q:'What does L2 regularization do?',o:['Penalizes large weights to reduce overfitting','Adds more features','Sets training time to zero','Removes labels'],a:0,e:'It discourages overly complex models.'},{t:'debug',q:'What is the bug?',c:'df = df.dropna()\ndf["age"].fillna(df["age"].mean())',o:['Mean imputation should use the test set','The fillna result is not assigned, so df is unchanged','dropna is wrong','Nothing'],a:1,e:'Assign the result back to the column.'},{t:'quiz',q:'What is the bias-variance tradeoff?',o:['Simple models have high bias; complex models have high variance','Bias and variance are always equal','Variance only affects training','Bias only affects test results'],a:0,e:'Balancing them is key to generalization.'}]]
+};
+Object.keys(EXTRA).forEach(s => EXTRA[s].forEach((items, i) => SUBJ[s].levels[i].items.push(...items)));
+const $ = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+let db = JSON.parse(localStorage.getItem('chl') || '{"users":{}}');
+let cur = localStorage.getItem('chl_cur') || '';
+let S = {view: cur ? 'home' : 'auth', mode: 'login', err: '', subj: null, lvl: 0, idx: -1, score: 0, locked: false};
+const app = document.getElementById('app');
+
+function persist(){ localStorage.setItem('chl', JSON.stringify(db)); localStorage.setItem('chl_cur', cur); }
+function prog(){ return db.users[cur].progress; }
+async function digest(p){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+function done(s, l){ const p = prog()[s]; return !!(p && p[LV[l]] && p[LV[l]].done); }
+function subjComplete(s){ return [0,1,2].every(l => done(s, l)); }
+function levelsDone(s){ return [0,1,2].filter(l => done(s, l)).length; }
+
+function navBar(){
+  const bar = $('div','bar'); const left = $('div'); const right = $('div');
+  const b1 = $('button','ghost','Subjects'); b1.onclick = () => { S.view = 'home'; render(); };
+  const b2 = $('button','ghost','Dashboard'); b2.onclick = () => { S.view = 'dash'; render(); };
+  left.append(b1, b2);
+  const out = $('button','ghost','Log out'); out.onclick = () => { cur = ''; persist(); S.view = 'auth'; S.mode = 'login'; render(); };
+  right.append($('span','muted', 'Signed in as ' + cur), out);
+  bar.append(left, right); return bar;
+}
+
+function authView(){
+  const box = $('div','card');
+  box.append($('h1','', 'Code Learning Hub'), $('h2','', S.mode === 'login' ? 'Log in' : 'Create your account'));
+  const name = $('input'); name.placeholder = 'Full name (for your certificate)';
+  const u = $('input'); u.placeholder = 'Username';
+  const p = $('input'); p.type = 'password'; p.placeholder = 'Password (at least 6 characters)';
+  if (S.mode === 'login') name.style.display = 'none';
+  const err = $('p','err', S.err);
+  const go = $('button','primary', S.mode === 'login' ? 'Log in' : 'Sign up');
+  go.onclick = async () => {
+    const user = u.value.trim(), pass = p.value;
+    if (!user || !pass) { S.err = 'Enter a username and password.'; return render(); }
+    const h = await digest(pass);
+    if (S.mode === 'signup') {
+      if (!name.value.trim()) { S.err = 'Enter your full name for the certificate.'; return render(); }
+      if (pass.length < 6) { S.err = 'Password needs at least 6 characters.'; return render(); }
+      if (db.users[user]) { S.err = 'That username is taken.'; return render(); }
+      db.users[user] = {hash: h, name: name.value.trim(), progress: {}};
+    } else if (!db.users[user] || db.users[user].hash !== h) { S.err = 'Wrong username or password.'; return render(); }
+    cur = user; persist(); S.err = ''; S.view = 'home'; render();
+  };
+  const sw = $('button','ghost', S.mode === 'login' ? 'New here? Create an account' : 'Already have an account? Log in');
+  sw.onclick = () => { S.mode = S.mode === 'login' ? 'signup' : 'login'; S.err = ''; render(); };
+  box.append(name, u, p, err, go, sw);
+  return box;
+}
+
+function homeView(){
+  const wrap = $('div');
+  wrap.append($('h2','', 'Choose a subject'), $('p','muted', 'Each subject has three levels. Finish all three to earn a certificate.'));
+  const grid = $('div','grid');
+  Object.keys(SUBJ).forEach(s => {
+    const c = $('div','card');
+    c.append($('h2','', SUBJ[s].name), $('p','muted', levelsDone(s) + ' of 3 levels complete'));
+    const pr = $('div','progress'); pr.append($('div')); pr.firstChild.style.width = (levelsDone(s) / 3 * 100) + '%';
+    const b = $('button','primary', levelsDone(s) ? 'Continue' : 'Start');
+    b.onclick = () => { S.subj = s; S.view = 'subject'; render(); };
+    c.append(pr, b); grid.append(c);
+  });
+  wrap.append(grid); return wrap;
+}
+
+function subjectView(){
+  const wrap = $('div');
+  wrap.append($('h2','', SUBJ[S.subj].name + ' levels'), $('p','muted', 'Complete each level by answering at least 3 of 5 items correctly. The next level unlocks after that.'));
+  LV.forEach((lv, i) => {
+    const unlocked = i === 0 || done(S.subj, i - 1);
+    const c = $('div','card');
+    const status = done(S.subj, i) ? 'Complete' : unlocked ? 'Available' : 'Locked';
+    c.append($('h2','', lv[0].toUpperCase() + lv.slice(1) + ' · ' + status));
+    const b = $('button', unlocked ? 'primary' : '', unlocked ? (done(S.subj, i) ? 'Review' : 'Start level') : 'Locked');
+    b.disabled = !unlocked;
+    b.onclick = () => { S.lvl = i; S.idx = -1; S.view = 'level'; render(); };
+    c.append(b); wrap.append(c);
+  });
+  return wrap;
+}
+
+function levelView(){
+  const L = SUBJ[S.subj].levels[S.lvl];
+  const wrap = $('div');
+  wrap.append($('p','muted', SUBJ[S.subj].name + ' · ' + LV[S.lvl] + ' level'));
+  if (S.idx === -1) {
+    const c = $('div','card');
+    c.append($('span','tag','Learn'), $('h2','', 'Topic'), $('p','', L.learn));
+    const b = $('button','primary','Start quiz and debugging');
+    b.onclick = () => { S.idx = 0; S.score = 0; S.locked = false; render(); };
+    c.append(b); wrap.append(c); return wrap;
+  }
+  if (S.idx >= L.items.length) return resultView(L, wrap);
+  const it = L.items[S.idx];
+  const c = $('div','card');
+  const pr = $('div','progress'); const pb = $('div'); pb.style.width = (S.idx / L.items.length * 100) + '%'; pr.append(pb);
+  c.append(pr, $('span','tag', (it.t === 'debug' ? 'Debugging' : 'Quiz') + ' · ' + (S.idx + 1) + ' of ' + L.items.length));
+  c.append($('p','', it.q));
+  if (it.c) c.append($('pre','code', it.c));
+  const fb = $('div','fb');
+  it.o.forEach((text, j) => {
+    const b = $('button','opt', text);
+    b.onclick = () => {
+      if (S.locked) return; S.locked = true;
+      c.querySelectorAll('.opt').forEach((x, k) => { x.disabled = true; if (k === it.a) x.classList.add('right'); });
+      if (j === it.a) { S.score++; fb.style.color = 'var(--good)'; fb.textContent = 'Correct. ' + it.e; }
+      else { b.classList.add('wrong'); fb.style.color = 'var(--bad)'; fb.textContent = 'Not quite. ' + it.e; }
+      nxt.disabled = false;
+    };
+    c.append(b);
+  });
+  c.append(fb);
+  const nxt = $('button','primary', S.idx === L.items.length - 1 ? 'See results' : 'Next');
+  nxt.disabled = true;
+  nxt.onclick = () => { S.idx++; S.locked = false; render(); };
+  c.append(nxt); wrap.append(c); return wrap;
+}
+
+function resultView(L, wrap){
+  const passed = S.score >= Math.ceil(L.items.length * 0.6);
+  const c = $('div','card');
+  c.append($('h2','', passed ? 'Level complete' : 'Not yet, try again'));
+  c.append($('p','bigscore', S.score + ' of ' + L.items.length + ' correct'));
+  if (passed) {
+    const p = prog(); p[S.subj] = p[S.subj] || {};
+    const prev = p[S.subj][LV[S.lvl]];
+    p[S.subj][LV[S.lvl]] = {done: true, score: Math.max(S.score, prev ? prev.score : 0)};
+    persist();
+    c.append($('p','muted', 'Level saved to your dashboard.'));
+    if (S.lvl < 2) { const n = $('button','primary','Next level'); n.onclick = () => { S.lvl++; S.idx = -1; render(); }; c.append(n); }
+    else if (subjComplete(S.subj)) { const cb = $('button','primary','Get your certificate'); cb.onclick = () => { S.view = 'cert'; S.subjCert = S.subj; render(); }; c.append(cb); }
+  } else {
+    const r = $('button','primary','Try again'); r.onclick = () => { S.idx = 0; S.score = 0; S.locked = false; render(); }; c.append(r);
+  }
+  const back = $('button','ghost','Back to levels'); back.onclick = () => { S.view = 'subject'; render(); };
+  c.append(back);
+  wrap.append(c); return wrap;
+}
+
+function dashView(){
+  const wrap = $('div');
+  const total = Object.keys(SUBJ).reduce((n, s) => n + levelsDone(s), 0);
+  const certs = Object.keys(SUBJ).filter(subjComplete).length;
+  wrap.append($('h2','', 'Your dashboard'));
+  const stats = $('div','grid');
+  [['Levels complete', total + ' of 15'], ['Certificates', certs + ' of 5']].forEach(([l, v]) => {
+    const m = $('div','card'); m.append($('p','muted', l), $('p','bigscore', v)); stats.append(m);
+  });
+  wrap.append(stats);
+  Object.keys(SUBJ).forEach(s => {
+    const c = $('div','card');
+    c.append($('h2','', SUBJ[s].name));
+    LV.forEach((lv, i) => {
+      const p = prog()[s] && prog()[s][lv];
+      c.append($('p','muted', lv[0].toUpperCase() + lv.slice(1) + ': ' + (p ? 'complete (best ' + p.score + ' of 5)' : 'not started')));
+    });
+    if (subjComplete(s)) {
+      const b = $('button','primary','View certificate'); b.onclick = () => { S.view = 'cert'; S.subjCert = s; render(); }; c.append(b);
+    }
+    wrap.append(c);
+  });
+  return wrap;
+}
+
+function certView(){
+  const s = S.subjCert;
+  const wrap = $('div');
+  const c = $('div','cert');
+  const inner = $('div','cert-inner');
+  inner.append($('p','cert-org','CODE LEARNING HUB'), $('p','cert-title','Certificate of Completion'), $('p','cert-lead','This is to certify that'), $('p','name', db.users[cur].name), $('p','cert-body','has successfully completed all three levels of the ' + SUBJ[s].name + ' track: Basic, Intermediate, and Advanced.'));
+  const sigs = $('div','cert-sigs');
+  sigs.append($('div','cert-date', 'Date: ' + new Date().toLocaleDateString()), (() => { const d = $('div','sig'); d.append($('span','sig-name','B Farhana Taj'), $('span','sig-title','Course director')); return d; })());
+  inner.append(sigs, $('p','cert-id', 'Certificate ID: CLH-' + s.toUpperCase() + '-' + cur.toUpperCase().slice(0, 6) + '-' + Date.now().toString(36).toUpperCase().slice(-5)));
+  c.append(inner);
+  wrap.append(c);
+  const pr = $('button','primary','Print or save as PDF'); pr.onclick = () => window.print();
+  const back = $('button','ghost','Back to dashboard'); back.onclick = () => { S.view = 'dash'; render(); };
+  wrap.append(pr, back);
+  return wrap;
+}
+
+function render(){
+  app.replaceChildren();
+  if (S.view === 'auth' || !cur) { app.append(authView()); return; }
+  app.append(navBar());
+  const views = {home: homeView, subject: subjectView, level: levelView, dash: dashView, cert: certView};
+  app.append((views[S.view] || homeView)());
+}
+render();
+</script>
+</body>
+</html>
